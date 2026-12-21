@@ -54,7 +54,7 @@ def assert_count(testdir, *args):
 
 class TestTerminalReporter:
     def test_sugar_terminal_reporter_init_signature(self, pytestconfig):
-        terminal_reporter = pytestconfig.pluginmanager.getplugin("terminalreporter")
+        terminal_reporter = pytestconfig.pluginmanager.get_plugin("terminalreporter")
         sugar_reporter = SugarTerminalReporter(terminal_reporter.config)
         assert sugar_reporter.config is terminal_reporter.config
 
