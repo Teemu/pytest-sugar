@@ -7,14 +7,14 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false # run all tests anyway
       matrix:
         include:
-          # Python 3.10 && Pytest 7
-          - toxenv: py310-pytest7-supported-xdist
-            python: "3.10"
+          # Python 3.11 && Pytest 7
+          - toxenv: py311-pytest7-supported-xdist
+            python: "3.11"
 
           # Latest Python & Pytest
           - toxenv: py314-pytest_latest-supported-xdist
@@ -22,7 +22,7 @@ jobs:
 
           # QA
           - toxenv: qa
-            python: "3.10"
+            python: "3.12"
     steps:
       - uses: actions/checkout@v6
       - name: Set up Python
@@ -47,7 +47,7 @@ jobs:
     name: Deploy
     environment: Deployment
     needs: test
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     if: github.ref=='refs/heads/main' && github.event_name!='pull_request'
 
     permissions:
