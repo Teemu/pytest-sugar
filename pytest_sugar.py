@@ -95,14 +95,14 @@ def flatten(seq) -> Generator[Any, None, None]:
 
 
 def pytest_collection_finish(session: Session) -> None:
-    reporter = session.config.pluginmanager.getplugin("terminalreporter")
+    reporter = session.config.pluginmanager.get_plugin("terminalreporter")
     if reporter:
         reporter.tests_count = len(session.items)
 
 
 class DeferredXdistPlugin:
     def pytest_xdist_node_collection_finished(self, node, ids) -> None:
-        terminal_reporter = node.config.pluginmanager.getplugin("terminalreporter")
+        terminal_reporter = node.config.pluginmanager.get_plugin("terminalreporter")
         if terminal_reporter:
             terminal_reporter.tests_count = len(ids)
 
@@ -111,7 +111,7 @@ def pytest_deselected(items: Sequence[Item]) -> None:
     """Update tests_count to not include deselected tests"""
     if len(items) > 0:
         pluginmanager = items[0].config.pluginmanager
-        terminal_reporter = pluginmanager.getplugin("terminalreporter")
+        terminal_reporter = pluginmanager.get_plugin("terminalreporter")
         if (
             hasattr(terminal_reporter, "tests_count")
             and terminal_reporter.tests_count > 0
@@ -207,7 +207,7 @@ def pytest_configure(config) -> None:
 
     if IS_SUGAR_ENABLED and not getattr(config, "slaveinput", None):
         # Get the standard terminal reporter plugin and replace it with our
-        standard_reporter = config.pluginmanager.getplugin("terminalreporter")
+        standard_reporter = config.pluginmanager.get_plugin("terminalreporter")
         sugar_reporter = SugarTerminalReporter(standard_reporter.config)
         config.pluginmanager.unregister(standard_reporter)
         config.pluginmanager.register(sugar_reporter, "terminalreporter")
