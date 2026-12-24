@@ -103,6 +103,24 @@ class TestTerminalReporter:
             """)
         assert_count(testdir)
 
+    def test_xfail_outside_call(self, testdir):
+        testdir.makepyfile("""
+            import pytest
+
+            @pytest.mark.xfail(run=False, reason="not implemented")
+            def test_not_run():
+                pass
+
+            @pytest.fixture
+            def resource():
+                yield
+                pytest.xfail("known cleanup issue")
+
+            def test_cleanup(resource):
+                pass
+            """)
+        assert_count(testdir)
+
     def test_report_header(self, testdir):
         testdir.makeconftest("""
             def pytest_report_header(start_path):

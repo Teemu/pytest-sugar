@@ -590,10 +590,9 @@ class SugarTerminalReporter(TerminalReporter):
                 )
             )
 
-        if self.count("xfailed") > 0:
-            self.write_line(
-                colored("   % 5d xfailed" % self.count("xfailed"), THEME.xfailed)
-            )
+        xfailed = self.count("xfailed", when=("setup", "call", "teardown"))
+        if xfailed:
+            self.write_line(colored("   % 5d xfailed" % xfailed, THEME.xfailed))
 
         if self.count("skipped", when=("call", "setup", "teardown")) > 0:
             self.write_line(
