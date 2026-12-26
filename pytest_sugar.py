@@ -274,7 +274,7 @@ class SugarTerminalReporter(TerminalReporter):
     def pytest_sessionstart(self, session: Session) -> None:
         self._session = session
         self._sessionstarttime = time.time()
-        if self.no_header:
+        if self.no_header or not self.showheader:
             return
         verinfo = ".".join(map(str, sys.version_info[:3]))
         self.write_line(
@@ -537,6 +537,9 @@ class SugarTerminalReporter(TerminalReporter):
         return 0
 
     def summary_stats(self) -> None:
+        if self.verbosity < -1:
+            return
+
         session_duration = time.time() - self._sessionstarttime
         print(f"\nResults ({format_session_duration(session_duration)}):")
 
