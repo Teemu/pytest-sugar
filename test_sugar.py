@@ -440,6 +440,32 @@ class TestTerminalReporter:
         output = testdir.runpytest("--force-sugar", "--verbose").stdout.str()
         assert "test_verbose_has_double_colon.py::test_true" in strip_colors(output)
 
+    @pytest.mark.parametrize(
+        "args, has_header, has_summary",
+        [
+            ((), True, True),
+            (("-q",), False, True),
+            (("-qq",), False, False),
+        ],
+    )
+    def test_quiet(self, testdir, args, has_header, has_summary):
+        testdir.makepyfile("""
+            def test_true():
+                assert True
+
+            def test_false():
+                assert False
+            """)
+        result = testdir.runpytest("--force-sugar", *args)
+        output = strip_colors(result.stdout.str())
+        assert ("Test session starts" in output) is has_header
+        assert ("rootdir:" in output) is has_header
+        assert ("Results (" in output) is has_summary
+        assert ("1 failed" in output) is has_summary
+        # Failures are reported at every level
+        assert "def test_false():" in output
+        assert result.ret == 1
+
     # def test_verbose_has_double_colon_with_class(self, testdir):
     #     testdir.makepyfile(
     #         """
