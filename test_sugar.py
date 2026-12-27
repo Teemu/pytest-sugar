@@ -1,5 +1,6 @@
 import io
 import re
+from types import SimpleNamespace
 
 import pytest
 
@@ -62,6 +63,26 @@ class TestTerminalReporter:
         sugar_reporter = SugarTerminalReporter(terminal_reporter.config, file=file_obj)
         assert sugar_reporter.config is terminal_reporter.config
         assert sugar_reporter._tw._file is file_obj
+
+    @pytest.mark.parametrize("bar_width", [10, 64])
+    def test_progress_fits_pytest_separator(self, pytestconfig, monkeypatch, bar_width):
+        output = io.StringIO()
+        reporter = SugarTerminalReporter(pytestconfig, file=output)
+        reporter._tw.fullwidth = 80
+        reporter._tw.sep("-")
+        width = len(output.getvalue().strip())
+        monkeypatch.setattr("pytest_sugar.LEN_PROGRESS_BAR", bar_width)
+        filename = "subdir/" * 4 + "test_file.py"
+        report = SimpleNamespace(fspath=filename, location=(filename, 0, "test"))
+        reporter.tests_taken = reporter.tests_count = 1
+        reporter.begin_new_line(report, True)
+        reporter.current_lines[reporter.report_key(report)] += "."
+
+        reporter.insert_progress(report)
+
+        progress = strip_colors(output.getvalue().split("\r")[-1])
+        assert len(progress) == width
+        assert reporter.get_max_column_for_test_status() == width - 5 - bar_width
 
     def test_new_summary(self, testdir):
         testdir.makepyfile("""
