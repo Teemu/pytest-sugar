@@ -98,6 +98,8 @@ You will need the following prerequisites in order to use pytest-sugar:
 
 ## Running on Windows
 
+The progress bar leaves the last column free so updates stay on the same line.
+
 If you are seeing gibberish, you might want to try changing charset and fonts. See [this comment]( https://github.com/Teemu/pytest-sugar/pull/49#issuecomment-146567670) for more details.
 
 ## Similar projects

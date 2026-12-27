@@ -30,7 +30,8 @@ from termcolor import colored
 
 __version__ = "1.1.1"
 
-LEN_RIGHT_MARGIN = 0
+# Like pytest's separators, leave the last column free on Windows to avoid wrapping.
+LEN_RIGHT_MARGIN = 1 if sys.platform == "win32" else 0
 LEN_PROGRESS_PERCENTAGE = 5
 LEN_PROGRESS_BAR_SETTING = "10"
 LEN_PROGRESS_BAR: int | None = None
@@ -398,11 +399,10 @@ class SugarTerminalReporter(TerminalReporter):
     ) -> None:
         path = self.report_key(report)
         self.current_line_num += 1
-        if len(report.fspath) > self.get_max_column_for_test_status() - 5:
-            fspath = (
-                "..."
-                + report.fspath[-(self.get_max_column_for_test_status() - 5 - 5) :]
-            )
+        available = self.get_max_column_for_test_status() - 5
+        if len(report.fspath) > available:
+            tail = available - 5
+            fspath = "..." + (report.fspath[-tail:] if tail > 0 else "")
         else:
             fspath = report.fspath
         basename = os.path.basename(fspath)
