@@ -172,7 +172,12 @@ def pytest_sessionstart(session: Session) -> None:
         theme_attributes[key] = value
 
     if config.has_option("sugar", "progressbar_length"):
-        LEN_PROGRESS_BAR_SETTING = config.get("sugar", "progressbar_length")
+        # A literal percentage would be parsed as incomplete interpolation.
+        length = config.get("sugar", "progressbar_length", raw=True)
+        if re.fullmatch(r"\d+%", length):
+            LEN_PROGRESS_BAR_SETTING = length
+        else:
+            LEN_PROGRESS_BAR_SETTING = config.get("sugar", "progressbar_length")
 
     THEME = Theme(**theme_attributes)  # type: ignore
 
