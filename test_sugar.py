@@ -63,6 +63,27 @@ class TestTerminalReporter:
         assert sugar_reporter.config is terminal_reporter.config
         assert sugar_reporter._tw._file is file_obj
 
+    @pytest.mark.parametrize(
+        ("setting", "width"),
+        [("25%", 20), ("25%%", 20), ("%(size)s%%", 20), ("10", 10)],
+    )
+    def test_progressbar_length(self, pytester, monkeypatch, setting, width):
+        monkeypatch.setenv("COLUMNS", "80")
+        monkeypatch.setenv("HOME", str(pytester.path))
+        monkeypatch.setenv("USERPROFILE", str(pytester.path))
+        (pytester.path / "pytest-sugar.conf").write_text(
+            f"[sugar]\nsize = 25\nprogressbar_length = {setting}\n"
+        )
+        pytester.makepyfile("def test_ok(): pass")
+
+        result = pytester.runpytest_subprocess("--force-sugar", "--color=no")
+
+        assert result.ret == pytest.ExitCode.OK
+        assert any(
+            line.rstrip().endswith("100% " + "█" * width)
+            for line in strip_colors(result.stdout.str()).splitlines()
+        )
+
     def test_new_summary(self, testdir):
         testdir.makepyfile("""
             import pytest
